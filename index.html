@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Beylerbeyi Profiterol Gelir Takibi</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="logo.png" alt="Beylerbeyi Profiterol logosu">
+        <div>
+          <p>Beylerbeyi Profiterol</p>
+          <span>Gelir Takibi Sistemi</span>
+        </div>
+      </div>
+      <div class="sync-pill"><span></span> Yerel hafızada kayıtlı</div>
+    </header>
+
+    <main class="shell">
+      <section id="tab-general" class="tab-page active">
+        <section class="hero-grid">
+          <article class="score-card" id="performanceScoreCard">
+            <div>
+              <p class="section-kicker">Bugünkü Performans Skoru</p>
+              <strong id="performanceScore">0</strong>
+              <span id="performanceComment">Bugün için veri bekleniyor.</span>
+            </div>
+            <canvas id="scoreGauge" width="170" height="170"></canvas>
+          </article>
+
+          <article class="target-card" id="targetCard">
+            <div class="panel-heading">
+              <h2>Aylık Hedef Takibi</h2>
+              <span id="targetPercent">0%</span>
+            </div>
+            <div class="target-grid">
+              <div><small>Aylık hedef</small><strong id="targetAmount">0 ₺</strong></div>
+              <div><small>Gerçekleşen</small><strong id="targetActual">0 ₺</strong></div>
+              <div><small>Kalan</small><strong id="targetRemaining">0 ₺</strong></div>
+              <div><small>Kalan gün</small><strong id="targetDaysLeft">0</strong></div>
+              <div><small>Gerekli günlük ort.</small><strong id="targetRequiredAvg">0 ₺</strong></div>
+            </div>
+            <div class="target-progress"><i id="targetProgress"></i></div>
+          </article>
+        </section>
+
+        <div class="metric-grid">
+          <article class="metric-card spark-card">
+            <small>Bugün</small>
+            <strong id="todayTotal">0 ₺</strong>
+            <span id="todayDate">-</span>
+            <em id="todayChange">▲ 0%</em>
+            <canvas class="sparkline" id="sparkToday" height="42"></canvas>
+          </article>
+          <article class="metric-card">
+            <small>Dün</small>
+            <strong id="yesterdayTotal">0 ₺</strong>
+            <span id="yesterdayHint">Veri yok</span>
+            <em id="yesterdayChange">-</em>
+          </article>
+          <article class="metric-card spark-card">
+            <small>Bu Hafta</small>
+            <strong id="weekTotal">0 ₺</strong>
+            <span>7 günlük toplam</span>
+            <em id="weekChange">▲ 0%</em>
+            <canvas class="sparkline" id="sparkWeek" height="42"></canvas>
+          </article>
+          <article class="metric-card spark-card">
+            <small>Bu Ay</small>
+            <strong id="monthTotal">0 ₺</strong>
+            <span>Aylık toplam</span>
+            <em id="monthChange">▲ 0%</em>
+            <canvas class="sparkline" id="sparkMonth" height="42"></canvas>
+          </article>
+          <article class="metric-card">
+            <small>Genel Toplam</small>
+            <strong id="allTotal">0 ₺</strong>
+            <span id="recordCount">0 gün</span>
+            <em>Tüm zamanlar</em>
+          </article>
+          <article class="metric-card spark-card">
+            <small>Günlük Ort.</small>
+            <strong id="dailyAverage">0 ₺</strong>
+            <span>Ortalama değer</span>
+            <em id="activeDayCount">Gün sayısı: 0</em>
+            <canvas class="sparkline" id="sparkAverage" height="42"></canvas>
+          </article>
+        </div>
+
+        <section class="split">
+          <div class="panel">
+            <h2>Bugünkü Kanal Dağılımı</h2>
+            <div class="donut-layout">
+              <canvas id="todayDonutChart" height="250"></canvas>
+              <div id="todayDonutLegend" class="legend-list"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>Bugün vs Ortalama</h2>
+            <canvas id="todayVsAverageChart" height="250"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Akıllı Uyarılar</h2>
+          <div id="smartAlerts" class="alerts-list"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Son 30 Gün Satış Isı Haritası</h2>
+          <div id="salesHeatmap" class="heatmap-row"></div>
+        </section>
+
+        <section class="panel">
+          <h2>30 Günlük Trend</h2>
+          <canvas id="trendChart" height="270"></canvas>
+        </section>
+
+        <section class="panel">
+          <h2>Haftalık Karşılaştırma</h2>
+          <canvas id="weeklyChart" height="270"></canvas>
+        </section>
+
+        <section class="split">
+          <div class="panel">
+            <h2>En İyi Günler</h2>
+            <div id="bestDays" class="ranking-list"></div>
+          </div>
+          <div class="panel">
+            <h2>En Kötü Günler</h2>
+            <div id="worstDays" class="ranking-list"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Haftanın Günleri Performansı</h2>
+          <canvas id="dowChart" height="270"></canvas>
+        </section>
+
+        <section class="panel">
+          <h2>Aylık Takvim Görünümü</h2>
+          <div id="calendarView" class="calendar-grid"></div>
+        </section>
+      </section>
+
+      <section id="tab-monthly" class="tab-page">
+        <div id="monthlyPills" class="pill-row"></div>
+        <section class="split">
+          <div class="panel">
+            <h2>Aylık Hedef Gerçekleşme</h2>
+            <canvas id="monthlyTargetChart" height="250"></canvas>
+          </div>
+          <div class="panel">
+            <h2>Ay Karşılaştırması</h2>
+            <div id="monthlyInsights" class="insight-grid"></div>
+          </div>
+        </section>
+        <div id="monthlyCards" class="month-grid"></div>
+        <section class="panel">
+          <h2>Aylık Gelişim</h2>
+          <canvas id="monthlyLineChart" height="280"></canvas>
+        </section>
+        <section class="panel">
+          <h2>Kanal Dağılımı (Aylık)</h2>
+          <canvas id="monthlyStackChart" height="300"></canvas>
+        </section>
+      </section>
+
+      <section id="tab-channel" class="tab-page">
+        <section class="split">
+          <article class="strong-channel-card" id="strongChannelCard">
+            <div>
+              <p class="section-kicker">En Güçlü Kanal</p>
+              <strong id="strongChannelName">-</strong>
+              <span id="strongChannelDetail">Veri bekleniyor.</span>
+            </div>
+            <canvas id="strongChannelSpark" height="80"></canvas>
+          </article>
+          <div class="panel">
+            <h2>Kanal Bağımlılığı Analizi</h2>
+            <div id="dependencyAnalysis" class="alerts-list"></div>
+          </div>
+        </section>
+        <div id="channelCards" class="channel-grid"></div>
+        <section class="panel">
+          <h2>Kanal Trendleri (30 Gün)</h2>
+          <canvas id="channelTrendChart" height="300"></canvas>
+        </section>
+        <section class="panel">
+          <h2>Kanal Sıralaması</h2>
+          <div id="channelRanking" class="ranking-list"></div>
+        </section>
+      </section>
+
+      <section id="tab-table" class="tab-page">
+        <section class="panel table-panel">
+          <div class="toolbar">
+            <button id="exportCsv" type="button">CSV İndir</button>
+            <select id="tableMonth"></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Yemeksepeti</th>
+                  <th>Trendyol</th>
+                  <th>Getir</th>
+                  <th>Kredi Kartı</th>
+                  <th>Nakit</th>
+                  <th>Toplam</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="tab-entry" class="tab-page">
+        <div class="metric-grid compact">
+          <article class="metric-card">
+            <small>Son Giriş</small>
+            <strong id="lastEntryDate">-</strong>
+            <span id="lastEntryDay">-</span>
+          </article>
+          <article class="metric-card">
+            <small>Bu Ay Girişler</small>
+            <strong id="monthEntryCount">0 / 31</strong>
+            <span id="monthEntryPercent">0% tamamlandı</span>
+            <div class="progress"><i id="monthEntryProgress"></i></div>
+          </article>
+        </div>
+
+        <section class="panel entry-panel">
+          <h2>Veri Ekle</h2>
+          <form id="incomeForm">
+            <label>
+              Tarih
+              <input id="date" name="date" type="date" required>
+            </label>
+            <div class="entry-grid">
+              <label>Yemeksepeti <input name="yemeksepeti" inputmode="decimal" placeholder="0"></label>
+              <label>Trendyol <input name="trendyol" inputmode="decimal" placeholder="0"></label>
+              <label>Getir <input name="getir" inputmode="decimal" placeholder="0"></label>
+              <label>Kredi Kartı <input name="card" inputmode="decimal" placeholder="0"></label>
+              <label>Nakit <input name="cash" inputmode="decimal" placeholder="0"></label>
+            </div>
+            <div class="entry-footer">
+              <output id="liveTotal">Toplam: 0 ₺</output>
+              <button type="submit">Kaydet</button>
+            </div>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Sayfalar">
+      <button class="active" type="button" data-tab="general">☰<span>Genel</span></button>
+      <button type="button" data-tab="monthly">▦<span>Aylık</span></button>
+      <button type="button" data-tab="channel">◉<span>Kanal</span></button>
+      <button type="button" data-tab="table">▤<span>Tablo</span></button>
+      <button type="button" data-tab="entry">+<span>Giriş</span></button>
+    </nav>
+
+    <script src="seed-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
