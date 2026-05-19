@@ -254,6 +254,14 @@ button {
   width: 170px;
 }
 
+.score-gauge-wrap {
+  display: grid;
+  height: 170px;
+  justify-items: end;
+  place-content: center;
+  width: 170px;
+}
+
 .section-kicker {
   color: var(--muted);
   font-size: 0.76rem;
@@ -941,6 +949,12 @@ output {
     width: 116px !important;
   }
 
+  .score-gauge-wrap {
+    height: 116px;
+    justify-items: center;
+    width: 116px;
+  }
+
   .target-card,
   .panel,
   .metric-card,
@@ -1047,6 +1061,10 @@ output {
   }
 
   #scoreGauge {
+    justify-self: start;
+  }
+
+  .score-gauge-wrap {
     justify-self: start;
   }
 }
