@@ -1,7 +1,6 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const url = require("url");
 
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -27,9 +26,13 @@ ensureDataFile();
 
 const server = http.createServer(async (req, res) => {
   try {
-    const parsed = url.parse(req.url, true);
+    const parsed = new URL(req.url, `http://${req.headers.host || "localhost"}`);
 
     if (parsed.pathname === "/api/records") {
+      if (req.method === "OPTIONS") {
+        sendJson(res, 204, {});
+        return;
+      }
       await handleRecords(req, res);
       return;
     }
@@ -187,8 +190,10 @@ function sendJson(res, status, payload) {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET,PUT,POST,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
   });
-  res.end(JSON.stringify(payload));
+  res.end(status === 204 ? "" : JSON.stringify(payload));
 }
 
 function sendText(res, status, text) {

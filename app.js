@@ -1,5 +1,6 @@
 const STORAGE_KEY = "beylerbeyi-profiteerol-income-v1";
 const SEED_KEY = "beylerbeyi-profiteerol-income-seeded-v1";
+const API_BASE = window.API_BASE_URL || "";
 const monthlyTarget = 600000;
 const fields = ["yemeksepeti", "trendyol", "getir", "card", "cash"];
 const channels = {
@@ -16,8 +17,11 @@ const form = document.querySelector("#incomeForm");
 const dateInput = document.querySelector("#date");
 const liveTotal = document.querySelector("#liveTotal");
 const tableMonth = document.querySelector("#tableMonth");
+const syncStatus = document.querySelector("#syncStatus");
 let records = loadRecords();
 let selectedMonth = getAllMonths()[0] || toMonthInput(new Date());
+let backendAvailable = false;
+let syncTimer = 0;
 
 init();
 
@@ -25,6 +29,7 @@ function init() {
   dateInput.value = toDateInput(new Date());
   bindEvents();
   renderAll();
+  syncFromBackend();
 }
 
 function bindEvents() {
@@ -75,6 +80,70 @@ function seedHistoricalData(current) {
 function persist() {
   records.sort(byDateAsc);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  scheduleBackendSync();
+}
+
+async function syncFromBackend() {
+  setSyncStatus("syncing", "Senkronize ediliyor...");
+  try {
+    const response = await fetch(`${API_BASE}/api/records`, { cache: "no-store" });
+    if (!response.ok) throw new Error("API yok");
+    const payload = await response.json();
+    const serverRecords = Array.isArray(payload.records) ? payload.records.map(normalizeRecord) : [];
+    const merged = mergeRecords(records, serverRecords);
+    const localCount = records.length;
+    records = merged.sort(byDateAsc);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    backendAvailable = true;
+    selectedMonth = getAllMonths()[0] || selectedMonth;
+    renderAll();
+    setSyncStatus("online", `Senkronize: ${records.length} kayıt`);
+    if (records.length !== serverRecords.length || localCount > serverRecords.length) {
+      await pushRecordsToBackend();
+    }
+  } catch {
+    backendAvailable = false;
+    setSyncStatus("offline", "Yerel mod: backend kapalı");
+  }
+}
+
+function mergeRecords(localRecords, serverRecords) {
+  const map = new Map();
+  localRecords.forEach((record) => map.set(record.date, normalizeRecord(record)));
+  serverRecords.forEach((record) => map.set(record.date, normalizeRecord(record)));
+  return [...map.values()];
+}
+
+function scheduleBackendSync() {
+  if (!backendAvailable) {
+    setSyncStatus("offline", "Yerel kayıt alındı");
+  }
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(pushRecordsToBackend, 450);
+}
+
+async function pushRecordsToBackend() {
+  try {
+    setSyncStatus("syncing", "Kaydediliyor...");
+    const response = await fetch(`${API_BASE}/api/records`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ records }),
+    });
+    if (!response.ok) throw new Error("Kayit basarisiz");
+    const payload = await response.json();
+    backendAvailable = true;
+    setSyncStatus("online", `Senkronize: ${payload.count || records.length} kayıt`);
+  } catch {
+    backendAvailable = false;
+    setSyncStatus("offline", "Yerel mod: backend kapalı");
+  }
+}
+
+function setSyncStatus(state, text) {
+  if (!syncStatus) return;
+  syncStatus.dataset.state = state;
+  syncStatus.lastChild.textContent = ` ${text}`;
 }
 
 function saveFormRecord(event) {
